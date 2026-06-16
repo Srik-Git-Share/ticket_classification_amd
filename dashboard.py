@@ -1,4 +1,4 @@
-"""AMD Ticket Router - admin console (Streamlit).
+"""AMD Ticket Router - admin console (Streamlit) - Neon Edge theme.
 
 Sidebar navigation; clicking a ticket opens a full detail page.
 Reads SQLite directly for display; writes go through the API.
@@ -19,8 +19,9 @@ except Exception:
 
 API = settings.API_BASE
 PRI_ORDER = {"P1": 0, "P2": 1, "P3": 2, "P4": 3}
-PRIORITY_BG = {"P1": "#FDECEC", "P2": "#FCEFD6", "P3": "#E7F0FB", "P4": "#EFEFF2"}
-PRIORITY_FG = {"P1": "#B01717", "P2": "#8A5A06", "P3": "#1B4F86", "P4": "#55555C"}
+PRIORITY_FG = {"P1": "#FF7A93", "P2": "#F4C969", "P3": "#85D6FF", "P4": "#9AB0AA"}
+PRIORITY_BG = {"P1": "rgba(255,92,122,.16)", "P2": "rgba(244,183,64,.16)",
+               "P3": "rgba(77,200,255,.16)", "P4": "rgba(154,176,170,.14)"}
 PAGES = ["Dashboard", "Submit ticket", "Review queue", "Taxonomy", "Settings"]
 
 st.set_page_config(page_title="AMD Ticket Router", page_icon="*", layout="wide")
@@ -31,65 +32,65 @@ st.session_state.setdefault("flt_q", "")
 
 st.markdown("""
 <style>
-:root {--bg:#f5f5f7;--card:#fff;--border:#e7e7ec;--txt:#16161a;--txt2:#6c6c75;--amd:#C8102E;--lane:#f0f0f4;}
+:root {--bg:#0A0E0D;--card:#121816;--border:#1E2A26;--txt:#E6F2EE;--txt2:#7d9b92;--amd:#00F5C8;}
 #MainMenu, footer {visibility:hidden;}
 .stDeployButton, [data-testid="stToolbar"] {display:none;}
 header[data-testid="stHeader"] {background:transparent; height:0;}
 .stApp {background:var(--bg);}
 .block-container {padding-top:1.2rem; padding-bottom:2rem; max-width:1500px;}
-html, body, [class*="css"] {font-family:-apple-system,Segoe UI,Roboto,sans-serif;}
+html, body, [class*="css"] {font-family:-apple-system,Segoe UI,Roboto,sans-serif; color:var(--txt);}
 
 /* sidebar */
-[data-testid="stSidebar"] {background:#fff; border-right:1px solid var(--border);}
+[data-testid="stSidebar"] {background:#0E1412; border-right:1px solid var(--border);}
 [data-testid="stSidebar"] .block-container {padding-top:1.5rem;}
-.brand {font-size:19px; font-weight:800; letter-spacing:-.3px; margin-bottom:2px;}
-.brand .amd {color:var(--amd);}
-.brandsub {font-size:11px; color:var(--txt2); text-transform:uppercase; letter-spacing:1px; margin-bottom:18px;}
+.brand {font-size:19px; font-weight:800; letter-spacing:-.3px; margin-bottom:2px; color:var(--txt);}
+.brand .amd {color:var(--amd); text-shadow:0 0 12px rgba(0,245,200,.55);}
+.brandsub {font-size:11px; color:var(--txt2); text-transform:uppercase; letter-spacing:1.5px; margin-bottom:18px;}
 [data-testid="stSidebar"] .stButton>button {justify-content:flex-start; text-align:left; font-size:14px;
-  border:none; background:transparent; color:var(--txt); padding:8px 12px; border-radius:8px; font-weight:500;}
-[data-testid="stSidebar"] .stButton>button:hover {background:#f3f3f6; color:var(--txt);}
-[data-testid="stSidebar"] .stButton>button[kind="primary"] {background:#fdeaec; color:var(--amd);}
+  border:none; background:transparent; color:var(--txt); padding:8px 12px; border-radius:8px; font-weight:500; width:100%;}
+[data-testid="stSidebar"] .stButton>button:hover {background:rgba(255,255,255,.04); color:var(--txt);}
+[data-testid="stSidebar"] .stButton>button[kind="primary"] {background:rgba(0,245,200,.14); color:var(--amd);}
 .sidestat {display:flex; justify-content:space-between; font-size:12px; padding:5px 12px; color:var(--txt2);}
 .sidestat b {color:var(--txt); font-weight:700;}
 
-/* header */
-.pagehead {font-size:22px; font-weight:700; letter-spacing:-.3px; margin:0 0 2px;}
+/* page header */
+.pagehead {font-size:22px; font-weight:700; letter-spacing:-.3px; margin:0; color:var(--txt);}
 .live {font-size:12px; color:var(--txt2); display:flex; align-items:center; gap:6px;}
-.dot {width:8px;height:8px;border-radius:50%;background:#28a745;display:inline-block;animation:pulse 2s infinite;}
-.dot.paused {background:#c9a227; animation:none;}
-@keyframes pulse {0%{box-shadow:0 0 0 0 rgba(40,167,69,.5);}70%{box-shadow:0 0 0 7px rgba(40,167,69,0);}100%{box-shadow:0 0 0 0 rgba(40,167,69,0);}}
+.dot {width:8px;height:8px;border-radius:50%;background:var(--amd);display:inline-block;
+  box-shadow:0 0 10px rgba(0,245,200,.7); animation:pulse 2s infinite;}
+.dot.paused {background:#C9A227; box-shadow:none; animation:none;}
+@keyframes pulse {0%{box-shadow:0 0 0 0 rgba(0,245,200,.5);}70%{box-shadow:0 0 0 7px rgba(0,245,200,0);}100%{box-shadow:0 0 0 0 rgba(0,245,200,0);}}
 
 /* metrics */
 .metrics {display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:14px 0 18px;}
-.metric {background:var(--card); border:1px solid var(--border); border-radius:14px; padding:15px 18px;
-  box-shadow:0 1px 2px rgba(0,0,0,.03); position:relative; overflow:hidden;}
-.metric::before {content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--ac,#cfcfd6);}
+.metric {background:var(--card); border:1px solid var(--border); border-radius:14px; padding:15px 18px; position:relative; overflow:hidden;}
+.metric::before {content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--ac,#2a3a35);}
 .metric .mlabel {font-size:11px; color:var(--txt2); text-transform:uppercase; letter-spacing:.5px;}
-.metric .mval {font-size:30px; font-weight:700; margin-top:4px; line-height:1;}
+.metric .mval {font-size:30px; font-weight:700; margin-top:4px; line-height:1; color:var(--txt);}
 
 /* lanes + cards */
-.lane-head {font-size:13px; font-weight:700; margin:2px 0 10px; display:flex; align-items:center; gap:8px;}
-.badge {background:#e6e6ec; color:var(--txt2); border-radius:20px; padding:1px 9px; font-size:11px; font-weight:700;}
+.lane-head {font-size:13px; font-weight:700; margin:2px 0 10px; display:flex; align-items:center; gap:8px; color:var(--txt);}
+.badge {background:#1d2a26; color:var(--txt2); border-radius:20px; padding:1px 9px; font-size:11px; font-weight:700;}
 .tcard {background:var(--card); border:1px solid var(--border); border-radius:11px 11px 0 0;
-  border-bottom:none; padding:11px 13px 8px; box-shadow:0 1px 2px rgba(0,0,0,.03);}
+  border-bottom:none; padding:11px 13px 8px;}
 .tsubj {font-size:13.5px; color:var(--txt); line-height:1.4; margin-bottom:9px; font-weight:500;}
 .trow {display:flex; gap:6px; flex-wrap:wrap; align-items:center;}
 .tmeta {font-size:11px; color:var(--txt2); margin-top:7px;}
 .pill {font-size:11px; font-weight:700; padding:2px 9px; border-radius:8px; display:inline-block;}
 .ttier {font-size:11px; color:var(--txt2); margin-left:auto; text-transform:capitalize;}
-.proc {opacity:.55; border-style:dashed; border-radius:11px; border-bottom:1px dashed var(--border);}
+.proc {opacity:.5; border-style:dashed; border-radius:11px; border-bottom:1px dashed var(--border);}
 
 /* open-ticket button stitched under card */
 [data-testid="column"] .stButton>button {border-radius:0 0 11px 11px; border:1px solid var(--border);
   border-top:none; width:100%; font-size:11.5px; color:var(--txt2); background:var(--card); padding:5px;}
-[data-testid="column"] .stButton>button:hover {background:#fafafb; color:var(--amd);}
+[data-testid="column"] .stButton>button:hover {background:#16201c; color:var(--amd);}
 
-/* detail */
-.dhead {font-size:21px; font-weight:700; letter-spacing:-.3px; margin:6px 0 2px;}
+/* detail page */
+.dhead {font-size:21px; font-weight:700; letter-spacing:-.3px; margin:6px 0 2px; color:var(--txt);}
 .dpills {display:flex; gap:6px; flex-wrap:wrap; margin:8px 0 14px;}
-.slabar {height:8px; border-radius:6px; background:#ececf1; overflow:hidden; margin:4px 0 2px;}
+.slabar {height:8px; border-radius:6px; background:#16201c; overflow:hidden; margin:4px 0 2px;}
 .slabar > div {height:100%;}
-.dcard {background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px 20px; box-shadow:0 1px 3px rgba(0,0,0,.04);}
+.dcard {background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px 20px;}
 .kvgrid {display:grid; grid-template-columns:1fr 1fr; gap:13px 18px;}
 .kvl {font-size:11px; color:var(--txt2); text-transform:uppercase; letter-spacing:.3px;}
 .kvv {font-size:14px; color:var(--txt); margin-top:2px; word-break:break-word;}
@@ -98,13 +99,14 @@ html, body, [class*="css"] {font-family:-apple-system,Segoe UI,Roboto,sans-serif
 .box .body {font-size:13.5px; line-height:1.55; margin-top:5px; color:var(--txt);}
 
 /* misc */
-.section {font-size:16px; font-weight:700; margin:4px 0 12px;}
-.review {background:var(--card); border:1px solid var(--border); border-left:4px solid #E0A106;
+.section {font-size:16px; font-weight:700; margin:4px 0 12px; color:var(--txt);}
+.review {background:var(--card); border:1px solid var(--border); border-left:4px solid #F4B740;
   border-radius:12px; padding:14px 16px; margin-bottom:12px;}
-.review .rsubj {font-size:14px; font-weight:600;}
+.review .rsubj {font-size:14px; font-weight:600; color:var(--txt);}
 .review .rmeta {font-size:12px; color:var(--txt2); margin-top:3px;}
-.stButton>button[kind="primary"] {background:var(--amd); border-color:var(--amd); color:#fff;}
-.stButton>button[kind="primary"]:hover {background:#a50d24; color:#fff;}
+.stButton>button[kind="primary"] {background:var(--amd); border:none; color:#04130F; font-weight:700;
+  box-shadow:0 0 14px rgba(0,245,200,.4);}
+.stButton>button[kind="primary"]:hover {background:#33F7D4; color:#04130F;}
 </style>
 """, unsafe_allow_html=True)
 
@@ -129,11 +131,13 @@ def minutes_left(deadline_iso):
 def sla_label(deadline_iso):
     m = minutes_left(deadline_iso)
     if m is None:
-        return "no SLA", "#55555C", "#EFEFF2"
+        return "no SLA", "#9AB0AA", "rgba(154,176,170,.12)"
     if m < 0:
-        return "breached", "#B01717", "#FDECEC"
+        return "breached", "#FF7A93", "rgba(255,92,122,.16)"
     txt = f"{int(m // 60)}h {int(m % 60)}m" if m >= 60 else f"{int(m)}m"
-    return (txt, "#8A5A06", "#FCEFD6") if m < 60 else (txt, "#1E6B2E", "#E6F4E6")
+    if m < 60:
+        return txt, "#F4C969", "rgba(244,183,64,.16)"
+    return txt, "#3DF5CE", "rgba(0,245,200,.14)"
 
 
 def sla_progress(created, resolve):
@@ -152,19 +156,19 @@ def pill(text, fg, bg):
 
 def card_html(tk, processing=False):
     pr = tk.get("priority") or "-"
-    fg, bg = PRIORITY_FG.get(pr, "#55555C"), PRIORITY_BG.get(pr, "#EFEFF2")
+    fg, bg = PRIORITY_FG.get(pr, "#9AB0AA"), PRIORITY_BG.get(pr, "rgba(154,176,170,.14)")
     subj = _html.escape(tk.get("subject") or "")
     tier = _html.escape(tk.get("customer_tier") or "")
     if processing:
         return (f'<div class="tcard proc"><div class="tsubj">{subj}</div><div class="trow">'
-                f'{pill("classifying...", "#55555C", "#EFEFF2")}<span class="ttier">{tier}</span></div></div>')
+                f'{pill("classifying...", "#9AB0AA", "rgba(154,176,170,.14)")}'
+                f'<span class="ttier">{tier}</span></div></div>')
     sla_txt, slafg, slabg = sla_label(tk.get("sla_resolve_deadline"))
     issue = _html.escape(tk.get("issue_type") or "")
     return (f'<div class="tcard" style="border-left:4px solid {fg}"><div class="tsubj">{subj}</div>'
             f'<div class="trow">{pill(pr, fg, bg)}'
             f'<span class="pill" style="background:{slabg};color:{slafg}">&#9201; {sla_txt}</span>'
-            f'<span class="ttier">{tier}</span></div>'
-            f'<div class="tmeta">{issue}</div></div>')
+            f'<span class="ttier">{tier}</span></div><div class="tmeta">{issue}</div></div>')
 
 
 def sort_tickets(items):
@@ -187,16 +191,15 @@ def render_detail(tid):
     if st.button("\u2190  Back to board", key="back"):
         st.session_state.sel = None
         st.rerun()
-
     pr = tk.get("priority") or "-"
-    fg, bg = PRIORITY_FG.get(pr, "#55555C"), PRIORITY_BG.get(pr, "#EFEFF2")
+    fg, bg = PRIORITY_FG.get(pr, "#9AB0AA"), PRIORITY_BG.get(pr, "rgba(154,176,170,.14)")
     sla_txt, slafg, slabg = sla_label(tk.get("sla_resolve_deadline"))
     pills = (pill(pr, fg, bg)
              + f'<span class="pill" style="background:{slabg};color:{slafg}">&#9201; SLA {sla_txt}</span>'
-             + pill(tk.get("status") or "-", "#1B4F86", "#E7F0FB")
-             + (pill("escalated", "#B01717", "#FDECEC") if tk.get("escalated") else ""))
+             + pill(tk.get("status") or "-", "#85D6FF", "rgba(77,200,255,.16)")
+             + (pill("escalated", "#FF7A93", "rgba(255,92,122,.16)") if tk.get("escalated") else ""))
     pct = sla_progress(tk.get("created_at"), tk.get("sla_resolve_deadline"))
-    barcol = "#28a745" if (pct or 0) < 70 else "#E0A106" if (pct or 0) < 100 else "#B01717"
+    barcol = "#00E0B8" if (pct or 0) < 70 else "#F4B740" if (pct or 0) < 100 else "#FF5C7A"
     bar = (f'<div class="slabar"><div style="width:{pct:.0f}%;background:{barcol}"></div></div>'
            if pct is not None else "")
     st.markdown(f'<div class="dhead">{_html.escape(tk.get("subject") or "")}</div>'
@@ -205,14 +208,10 @@ def render_detail(tid):
     left, right = st.columns([1, 1])
     with left:
         grid = "".join([
-            kv("Product line", tk.get("product_line")),
-            kv("Issue type", tk.get("issue_type")),
-            kv("Confidence", tk.get("classification_confidence")),
-            kv("Severity", tk.get("severity")),
-            kv("Sentiment", tk.get("sentiment")),
-            kv("Customer tier", tk.get("customer_tier")),
-            kv("Assigned team", tk.get("assigned_team")),
-            kv("Channel", tk.get("channel")),
+            kv("Product line", tk.get("product_line")), kv("Issue type", tk.get("issue_type")),
+            kv("Confidence", tk.get("classification_confidence")), kv("Severity", tk.get("severity")),
+            kv("Sentiment", tk.get("sentiment")), kv("Customer tier", tk.get("customer_tier")),
+            kv("Assigned team", tk.get("assigned_team")), kv("Channel", tk.get("channel")),
         ])
         st.markdown(f'<div class="dcard"><div class="kvgrid">{grid}</div></div>', unsafe_allow_html=True)
     with right:
@@ -232,20 +231,19 @@ def render_detail(tid):
 def page_dashboard():
     s = store.stats()
     st.markdown('<div class="metrics">'
-                + f'<div class="metric" style="--ac:#1B4F86"><div class="mlabel">Total</div><div class="mval">{s["total"]}</div></div>'
-                + f'<div class="metric" style="--ac:#B01717"><div class="mlabel">P1 open</div><div class="mval" style="color:#B01717">{s["by_priority"].get("P1",0)}</div></div>'
-                + f'<div class="metric" style="--ac:#E0A106"><div class="mlabel">SLA breaching</div><div class="mval" style="color:#E0A106">{s["breaching"]}</div></div>'
-                + f'<div class="metric" style="--ac:#6c6c75"><div class="mlabel">Awaiting review</div><div class="mval">{s["awaiting_review"]}</div></div>'
+                + f'<div class="metric" style="--ac:#00F5C8"><div class="mlabel">Total</div><div class="mval">{s["total"]}</div></div>'
+                + f'<div class="metric" style="--ac:#FF5C7A"><div class="mlabel">P1 open</div><div class="mval" style="color:#FF7A93">{s["by_priority"].get("P1",0)}</div></div>'
+                + f'<div class="metric" style="--ac:#F4B740"><div class="mlabel">SLA breaching</div><div class="mval" style="color:#F4C969">{s["breaching"]}</div></div>'
+                + f'<div class="metric" style="--ac:#7d9b92"><div class="mlabel">Awaiting review</div><div class="mval">{s["awaiting_review"]}</div></div>'
                 + '</div>', unsafe_allow_html=True)
 
     f1, f2 = st.columns([1, 3])
-    st.session_state.flt_pri = f1.selectbox("Priority", ["All", "P1", "P2", "P3", "P4"],
-                                            index=["All", "P1", "P2", "P3", "P4"].index(st.session_state.flt_pri))
+    opts = ["All", "P1", "P2", "P3", "P4"]
+    st.session_state.flt_pri = f1.selectbox("Priority", opts, index=opts.index(st.session_state.flt_pri))
     st.session_state.flt_q = f2.text_input("Search subject", st.session_state.flt_q)
 
     all_tickets = store.list_tickets()
-    q = st.session_state.flt_q.lower().strip()
-    fp = st.session_state.flt_pri
+    q, fp = st.session_state.flt_q.lower().strip(), st.session_state.flt_pri
 
     incoming = [t for t in all_tickets if t["status"] == "processing"]
     if incoming:
@@ -394,7 +392,7 @@ with st.sidebar:
             st.rerun()
     st.divider()
     s = store.stats()
-    st.markdown(f'<div class="sidestat"><span>P1 open</span><b style="color:#B01717">{s["by_priority"].get("P1",0)}</b></div>'
+    st.markdown(f'<div class="sidestat"><span>P1 open</span><b style="color:#FF7A93">{s["by_priority"].get("P1",0)}</b></div>'
                 f'<div class="sidestat"><span>Review queue</span><b>{s["awaiting_review"]}</b></div>'
                 f'<div class="sidestat"><span>Total</span><b>{s["total"]}</b></div>', unsafe_allow_html=True)
 
@@ -402,7 +400,6 @@ page = st.session_state.page
 sel = st.session_state.sel
 on_board = (page == "Dashboard" and not sel)
 
-# header
 title = "Ticket detail" if sel else page
 dot = '<span class="dot"></span> auto-refresh 2s' if on_board else '<span class="dot paused"></span> paused'
 st.markdown(f'<div style="display:flex;align-items:center;justify-content:space-between;'
@@ -413,12 +410,8 @@ st.markdown(f'<div style="display:flex;align-items:center;justify-content:space-
 if st_autorefresh and on_board:
     st_autorefresh(interval=2000, key="refresh")
 
-# route
 if page == "Dashboard":
-    if sel:
-        render_detail(sel)
-    else:
-        page_dashboard()
+    render_detail(sel) if sel else page_dashboard()
 elif page == "Submit ticket":
     page_submit()
 elif page == "Review queue":

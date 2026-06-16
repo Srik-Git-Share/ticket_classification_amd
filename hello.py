@@ -13,7 +13,17 @@ llm = ChatOpenAI(
 )
 
 print(llm.invoke("Say hello in one sentence.").content)
+
+Running the vllm: 
 # vllm serve Qwen/Qwen2-7B-Instruct --port 8000 --gpu-memory-utilization 0.3
 
-# streamlit run test_streamlit.py   --server.port 8502   --server.headless true   --server.address 0.0.0.0   --server.enableCORS false   --server.enableXsrfProtection false
+
+Running the backend: 
+uvicorn app.api:app --port 8080 
+Checking the backend working : curl http://localhost:8080/health
+    
+Running the frontend : 
+streamlit run dashboard.py   --server.port 8502   --server.headless true   --server.address 0.0.0.0   --server.enableCORS false   --server.enableXsrfProtection false
+we can see the streamlit at : https://notebooks.amd.com/jupyter-hack-team-3199-260616053642-784536a9/proxy/8502/
+    
 # https://github.com/Srik-Git-Share/ticket_classification_amd.git
