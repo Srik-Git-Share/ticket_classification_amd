@@ -46,14 +46,6 @@ class ActiveIn(BaseModel):
     active: bool = True
 
 
-# ---------- LLM output targets ----------
-# class ClassificationOut(BaseModel):
-#     product_line: str
-#     issue_type: str
-#     confidence: float = 0.5
-#     alt_product_line: Optional[str] = None
-#     alt_confidence: float = 0.0
-
 
 class ClassificationOut(BaseModel):
     product_line: str
@@ -61,8 +53,8 @@ class ClassificationOut(BaseModel):
     confidence: float | None = None
     alt_product_line: str | None = None
     alt_confidence: float | None = None
-    assigned_team: str | None = None      # NEW — the team the LLM chose
-    routing_reason: str | None = None      # NEW — why it chose that team
+    assigned_team: str | None = None      
+    routing_reason: str | None = None     
     
 
 

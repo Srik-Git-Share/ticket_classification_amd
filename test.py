@@ -25,5 +25,5 @@ Checking the backend working : curl http://localhost:8080/health
 Running the frontend : 
 streamlit run dashboard.py   --server.port 8502   --server.headless true   --server.address 0.0.0.0   --server.enableCORS false   --server.enableXsrfProtection false
 we can see the streamlit at : https://notebooks.amd.com/jupyter-hack-team-3199-260616053642-784536a9/proxy/8502/
-    
+source hackathon_env/bin/activate 
 # https://github.com/Srik-Git-Share/ticket_classification_amd.git

@@ -39,8 +39,8 @@ class CaseState(TypedDict, total=False):
     review_reason: str
     llm_reasoning: str
     status: str
-    llm_team: str          # NEW
-    routing_reason: str    # NEW
+    llm_team: str          
+    routing_reason: str    
 
 
 # ---------------- nodes ----------------
@@ -71,53 +71,17 @@ def _match_name(cand, names):
     return None
 
 
-# def n_classify(state: CaseState) -> dict:
-#     s = store.get_settings_dict()
-#     pls = store.list_product_lines(active_only=True)
-#     its = store.list_issue_types(active_only=True)
-#     out = None
-#     for _ in range(2):  # one retry
-#         try:
-#             out = llm.classify_text(state["raw_text"], pls, its)
-#             break
-#         except Exception as e:
-#             err = str(e)
-#     if out is None:
-#         return {"product_line": "UNKNOWN", "issue_type": "general_inquiry",
-#                 "classification_confidence": 0.0, "alt_candidates": json.dumps([]),
-#                 "needs_review": 1, "review_reason": "llm_error",
-#                 "llm_reasoning": f"classify failed: {err}"}
-
-#     pl_names = [p["name"] for p in pls]
-#     it_names = [i["name"] for i in its]
-#     product_line = _match_name(out.product_line, pl_names) or "UNKNOWN"
-#     issue_type = _match_name(out.issue_type, it_names) or "general_inquiry"
-#     conf = float(out.confidence or 0.0)
-#     alt = ([{"product_line": out.alt_product_line, "confidence": out.alt_confidence}]
-#            if out.alt_product_line else [])
-
-#     reasons, needs = [], False
-#     if product_line == "UNKNOWN":
-#         needs = True; reasons.append("unknown_product")
-#     if conf < s["confidence_threshold"]:
-#         needs = True; reasons.append("low_confidence")
-#     if out.alt_product_line and (conf - float(out.alt_confidence or 0.0)) < s["ambiguity_margin"]:
-#         needs = True; reasons.append("ambiguous")
-
-#     return {"product_line": product_line, "issue_type": issue_type,
-#             "classification_confidence": conf, "alt_candidates": json.dumps(alt),
-#             "needs_review": 1 if needs else 0, "review_reason": ",".join(reasons)}
 
 
 def n_classify(state: CaseState) -> dict:
     s = store.get_settings_dict()
     pls = store.list_product_lines(active_only=True)
     its = store.list_issue_types(active_only=True)
-    tms = store.list_teams(active_only=True)          # NEW: teams for the LLM to route to
+    tms = store.list_teams(active_only=True)          
     out = None
     for _ in range(2):  # one retry
         try:
-            out = llm.classify_text(state["raw_text"], pls, its, tms)   # pass teams
+            out = llm.classify_text(state["raw_text"], pls, its, tms)   
             break
         except Exception as e:
             err = str(e)
@@ -144,8 +108,8 @@ def n_classify(state: CaseState) -> dict:
     return {"product_line": product_line, "issue_type": issue_type,
             "classification_confidence": conf, "alt_candidates": json.dumps(alt),
             "needs_review": 1 if needs else 0, "review_reason": ",".join(reasons),
-            "llm_team": out.assigned_team or "",          # NEW: LLM's team pick (raw)
-            "routing_reason": out.routing_reason or ""}    # NEW: why it chose that team
+            "llm_team": out.assigned_team or "",          
+            "routing_reason": out.routing_reason or ""}    
     
 
 
@@ -173,16 +137,11 @@ def n_assign_sla(state: CaseState) -> dict:
     return {"sla_response_deadline": resp, "sla_resolve_deadline": res}
 
 
-# def n_route(state: CaseState) -> dict:
-#     team = store.resolve_team(state.get("product_line", "UNKNOWN"),
-#                               state.get("issue_type", "general_inquiry"))
-# return {"assigned_team": team}
 
 def n_route(state):
     valid_teams = {t["name"] for t in store.list_teams(active_only=True)}
     llm_pick = (state.get("llm_team") or "").strip()
 
-    # tolerant match (case/space-insensitive) so "rocm/software" still maps to "ROCm / Software"
     match = next((name for name in valid_teams
                   if name.lower().replace(" ", "") == llm_pick.lower().replace(" ", "")), None)
 
@@ -210,7 +169,6 @@ def n_human_hold(state: CaseState) -> dict:
 
 
 def n_escalate(state: CaseState) -> dict:
-    # Real system: fire pager / notification hook here.
     return {"escalated": 1, "status": "escalated"}
 
 
